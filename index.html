@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>爱心代码（还原增强版）</title>
+
+<style>
+body {
+    margin: 0;
+    background: #eee;
+    overflow: hidden;
+}
+
+.card {
+    position: absolute;
+    width: 120px;
+    height: 60px;
+    border-radius: 15px;
+    text-align: center;
+    line-height: 60px;
+    font-size: 14px;
+    color: #333;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: all 1s;
+
+    pointer-events: none; /* ⭐关键：防止挡点击 */
+}
+
+/* 按钮 */
+#playBtn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 999;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #333;
+    color: #fff;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button id="playBtn">播放音乐</button>
+<audio id="bgm" src="bgm.mp3" loop></audio>
+
+<script>
+const texts = [
+    "好好吃饭","我想你了","保持好心情",
+    "多喝水哦","别熬夜","顺顺利利",
+    "天冷了多穿衣","好好爱自己"
+];
+
+const colors = [
+    "#FFB6C1","#87CEFA","#98FB98",
+    "#FFDAB9","#DDA0DD","#F0E68C"
+];
+
+let cards = [];
+let isRunning = false;
+
+/* 创建卡片 */
+for (let i = 0; i < 150; i++) {
+    let div = document.createElement("div");
+    div.className = "card";
+    div.innerText = texts[Math.floor(Math.random() * texts.length)];
+    div.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+    document.body.appendChild(div);
+    cards.push(div);
+}
+
+/* ❤️爱心函数 */
+function heart(t) {
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = 13 * Math.cos(t)
+          - 5 * Math.cos(2*t)
+          - 2 * Math.cos(3*t)
+          - Math.cos(4*t);
+    return {x, y};
+}
+
+/* 排列爱心 */
+function drawHeart() {
+    let centerX = window.innerWidth / 2;
+    let centerY = window.innerHeight / 2;
+
+    cards.forEach((card, i) => {
+        let t = Math.PI * 2 * i / cards.length;
+        let pos = heart(t);
+
+        card.style.left = centerX + pos.x * 20 + "px";
+        card.style.top  = centerY - pos.y * 20 + "px";
+    });
+
+    isRunning = false;
+}
+
+/* 散开 + 还原 */
+function explode() {
+    if (isRunning) return;
+    isRunning = true;
+
+    cards.forEach(card => {
+        card.style.left = Math.random() * window.innerWidth + "px";
+        card.style.top  = Math.random() * window.innerHeight + "px";
+    });
+
+    // ⭐1.2秒后回到爱心（还原视频效果）
+    setTimeout(drawHeart, 1200);
+}
+
+/* 初始化 */
+drawHeart();
+
+/* ⭐点击（100%触发） */
+window.addEventListener("click", explode, true);
+
+/* 🎵 音乐控制 */
+const bgm = document.getElementById("bgm");
+const btn = document.getElementById("playBtn");
+
+btn.onclick = (e) => {
+    e.stopPropagation();
+
+    if (bgm.paused) {
+        bgm.play().catch(()=>{});
+        btn.innerText = "暂停音乐";
+    } else {
+        bgm.pause();
+        btn.innerText = "播放音乐";
+    }
+};
+</script>
+
+</body>
+</html>
